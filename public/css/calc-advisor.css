@@ -1,0 +1,106 @@
+/* calc-advisor.css -- styles for the calculator's Advisor card and pick-a-card controls.
+   Additive: loaded only by calculator.html, built on the shared theme variables so every skin
+   (and light/dark) restyles it for free. Delete the <link> and the page falls back to the old look. */
+
+/* ---- choice cards (mode / stop / target) ---- */
+.adv-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.adv-cards.cols4{grid-template-columns:repeat(4,1fr);}
+#adv-stops{grid-template-columns:repeat(4,1fr);}
+.adv-card{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+  min-height:56px;padding:9px 11px;text-align:left;cursor:pointer;
+  background:var(--panel-2);border:1px solid var(--border);border-radius:10px;color:var(--text);
+  font:inherit;transition:border-color .14s ease,background .14s ease,transform .1s ease;
+}
+.adv-card .t{font-size:13.5px;font-weight:700;letter-spacing:.005em;}
+.adv-card .d{font-family:var(--mono);font-size:11px;color:var(--text-dim);line-height:1.25;}
+.adv-card .tag{font-size:10px;color:var(--text-faint);line-height:1.25;margin-top:1px;}
+@media (hover:hover){.adv-card:hover{border-color:var(--primary);}}
+.adv-card:active{transform:scale(.97);}
+.adv-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.adv-card.active{background:var(--primary-soft);border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
+.adv-card.active .t{color:var(--primary);}
+.adv-card.active .d{color:var(--text);}
+
+.adv-help{font-size:11.5px;line-height:1.45;color:var(--text-faint);}
+.adv-atr{display:flex !important;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px !important;
+  font-weight:400 !important;text-transform:none !important;letter-spacing:0 !important;color:var(--text-faint) !important;}
+.adv-atr i{font-style:normal;opacity:.8;}
+.adv-atr .filter-input{width:96px;font-family:var(--mono);font-size:13px;padding:6px 8px;text-align:right;}
+
+/* the old % chips and mode toggle are replaced by the cards (calculator.js still drives them) */
+#calc-stop-mode,#calc-stop-pct-chips{display:none !important;}
+
+/* manual controls + full numbers: quiet disclosure rows */
+.calc-manual,.calc-more{border:1px solid var(--border);border-radius:10px;background:var(--bg);}
+.calc-manual>summary,.calc-more>summary{
+  cursor:pointer;list-style:none;padding:11px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.calc-manual>summary::-webkit-details-marker,.calc-more>summary::-webkit-details-marker{display:none;}
+.calc-manual>summary::after,.calc-more>summary::after{content:"+";font-family:var(--mono);color:var(--text-faint);font-size:15px;}
+.calc-manual[open]>summary::after,.calc-more[open]>summary::after{content:"–";}
+.calc-more>summary span{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--text-faint);}
+.calc-manual-body,.calc-more-body{padding:4px 14px 14px;display:flex;flex-direction:column;gap:14px;}
+.calc-manual>summary:focus-visible,.calc-more>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:10px;}
+
+/* ---- the advisor panel ---- */
+.adv-panel{
+  border:1px solid var(--border);border-left:4px solid var(--text-faint);border-radius:12px;
+  background:var(--bg);padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;
+  transition:border-color .2s ease;
+}
+.adv-panel[data-state="take"]{border-left-color:var(--green);}
+.adv-panel[data-state="smaller"]{border-left-color:var(--amber);}
+.adv-panel[data-state="skip"]{border-left-color:var(--red);}
+.adv-panel[data-state="idle"]{border-left-color:var(--primary);}
+
+.adv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.adv-title{font-size:16px;line-height:1.35;color:var(--text);}
+.adv-title b{font-family:var(--mono);font-size:20px;}
+.adv-lead{margin:0;font-size:13px;line-height:1.55;color:var(--text-dim);}
+.adv-pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+.adv-pill.take{background:var(--green-soft);color:var(--green);}
+.adv-pill.smaller{background:var(--amber-soft);color:var(--amber);}
+.adv-pill.skip{background:var(--red-soft);color:var(--red);}
+.adv-pill.idle{background:var(--primary-soft);color:var(--primary);}
+
+.adv-plan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.adv-plan>div{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;}
+.adv-plan .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);}
+.adv-plan b{font-family:var(--mono);font-size:16px;color:var(--text);}
+.adv-plan b.up{color:var(--green);} .adv-plan b.down{color:var(--red);}
+
+.adv-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.adv-tile{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:9px 11px;min-width:0;}
+.adv-tile .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);}
+.adv-tile .v{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);margin-top:2px;overflow-wrap:anywhere;}
+.adv-tile .s{font-size:10.5px;color:var(--text-faint);margin-top:2px;line-height:1.3;}
+.adv-tile.good .v{color:var(--green);} .adv-tile.bad .v{color:var(--red);} .adv-tile.warn .v{color:var(--amber);}
+
+.adv-sub{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);margin-bottom:-4px;}
+
+.adv-checks,.adv-reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.adv-checks li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text-dim);}
+.adv-checks .i{flex:0 0 18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px;}
+.adv-checks li.ok .i{background:var(--green-soft);color:var(--green);}
+.adv-checks li.no .i{background:var(--amber-soft);color:var(--amber);}
+.adv-checks li.no{color:var(--text);}
+.adv-reasons li{font-size:12.5px;line-height:1.5;color:var(--text-dim);padding-left:12px;position:relative;}
+.adv-reasons li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--green);}
+.adv-reasons.warn li{color:var(--text);}
+.adv-reasons.warn li::before{background:var(--amber);}
+
+.adv-note{font-size:12px;line-height:1.5;color:var(--text-dim);background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:9px 11px;}
+.adv-note.bad{border-color:var(--red);color:var(--text);}
+.adv-link{background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--primary);text-decoration:underline;cursor:pointer;}
+
+/* ---- small screens ---- */
+@media (max-width:520px){
+  #adv-stops{grid-template-columns:repeat(2,1fr);}
+  .adv-cards.cols4{grid-template-columns:repeat(2,1fr);}
+  .adv-plan,.adv-strip{grid-template-columns:1fr 1fr;}
+  .adv-plan>div:last-child,.adv-strip>.adv-tile:last-child{grid-column:1/-1;}
+  .adv-title b{font-size:18px;}
+}
+@media (prefers-reduced-motion:reduce){.adv-card,.adv-panel{transition:none;}.adv-card:active{transform:none;}}

@@ -138,10 +138,14 @@
 
     // --- Risk % chips ---
     const riskChips = Array.from(document.querySelectorAll("#calc-risk-chips .calc-chip"));
-    function setRiskPct(v) {
+    // noSave: used by the Advisor card (calc-advisor.js), which re-suggests a value on every
+    // calculation -- those suggestions shouldn't overwrite what you saved by hand.
+    function setRiskPct(v, noSave) {
       riskPct = v;
-      localStorage.setItem(LS_KEYS.riskPct, String(v));
-      if (window.KV) window.KV.set(LS_KEYS.riskPct, v);
+      if (!noSave) {
+        localStorage.setItem(LS_KEYS.riskPct, String(v));
+        if (window.KV) window.KV.set(LS_KEYS.riskPct, v);
+      }
       riskChips.forEach((c) => c.classList.toggle("active", parseFloat(c.dataset.risk) === v));
       calculate();
     }
@@ -149,10 +153,12 @@
 
     // --- Stop mode toggle (percent distance vs exact price) ---
     const stopModeBtns = Array.from(document.querySelectorAll("#calc-stop-mode button"));
-    function setStopMode(mode) {
+    function setStopMode(mode, noSave) {
       stopMode = mode;
-      localStorage.setItem(LS_KEYS.stopMode, mode);
-      if (window.KV) window.KV.set(LS_KEYS.stopMode, mode);
+      if (!noSave) {
+        localStorage.setItem(LS_KEYS.stopMode, mode);
+        if (window.KV) window.KV.set(LS_KEYS.stopMode, mode);
+      }
       stopModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
       stopPctChipsWrap.style.display = mode === "pct" ? "flex" : "none";
       stopPriceWrap.classList.remove("hidden"); stopPriceWrap.style.display = mode === "price" ? "flex" : "none";
@@ -162,10 +168,12 @@
 
     // --- Stop % chips ---
     const stopChips = Array.from(document.querySelectorAll("#calc-stop-pct-chips .calc-chip"));
-    function setStopPct(v) {
+    function setStopPct(v, noSave) {
       stopPct = v;
-      localStorage.setItem(LS_KEYS.stopPct, String(v));
-      if (window.KV) window.KV.set(LS_KEYS.stopPct, v);
+      if (!noSave) {
+        localStorage.setItem(LS_KEYS.stopPct, String(v));
+        if (window.KV) window.KV.set(LS_KEYS.stopPct, v);
+      }
       stopChips.forEach((c) => c.classList.toggle("active", parseFloat(c.dataset.stoppct) === v));
       calculate();
     }
@@ -243,7 +251,16 @@
       return shares * entry + ibkrTieredCommission(shares, entry);
     }
 
+    // calculate() = the maths below (calculateInner) + a "calc:result" event carrying what it worked
+    // out, so the Advisor card can react without re-doing any of the maths. lastCalc stays null when
+    // there isn't enough input yet (no entry / no stop).
+    let lastCalc = null;
     function calculate() {
+      lastCalc = null;
+      calculateInner();
+      document.dispatchEvent(new CustomEvent("calc:result", { detail: lastCalc }));
+    }
+    function calculateInner() {
       const account = currentBalance();
       const entry = parseNumber(entryEl.value);
       let stop;
@@ -325,6 +342,8 @@
       const roundTripCommission = entryCommission + stopCommission;
       const netRisk = riskCostForShares(maxShares, entry, stop);
       const positionCost = cashCostForShares(maxShares, entry);
+      lastCalc = { entry, stop, shares: maxShares, account, netRisk, riskBudget: riskAmount, commission: roundTripCommission,
+                   perShareRisk, positionCost, cashLimited, riskPct, rr: NaN, direction: stop < entry ? "long" : "short" };
 
       positionCostEl.textContent = isFinite(positionCost) ? fmtUsd(positionCost) : "\u2014";
       positionCostStat.classList.toggle("warn", cashLimited && maxShares > 0);
@@ -389,6 +408,7 @@
 
       const rrRatio = netRisk > 0 ? netReward / netRisk : NaN;
       rrRatioEl.textContent = isFinite(rrRatio) ? `${rrRatio.toFixed(2)}R` : "\u2014";
+      if (lastCalc) { lastCalc.rr = rrRatio; lastCalc.target = target; lastCalc.netReward = netReward; }
 
       // Minimum win rate needed to break even long-run, from net
       // risk/reward alone (independent of the win-rate assumption below).
@@ -419,6 +439,26 @@
       });
     });
 
+    // Small hook for calc-advisor.js (loads right after this file). Everything the advisor does to
+    // the calculator goes through these, so the maths above stays the single source of truth.
+    window.CalcCore = {
+      trades: [],
+      getLast: () => lastCalc,
+      getBalance: currentBalance,
+      setRisk: (v) => setRiskPct(v, true),
+      setStopPctValue: (v) => { setStopMode("pct", true); setStopPct(v, true); },
+      useExactStop: () => setStopMode("price", true),
+      setEntry: (v) => { entryEl.value = fmtUsd(v); calculate(); },
+      getRisk: () => riskPct,
+      getEntry: () => parseNumber(entryEl.value),
+      getStopPct: () => stopPct,
+      getStopMode: () => stopMode,
+      getTarget: () => parseNumber(targetEl.value),
+      setTarget: (v) => { targetEl.value = isFinite(v) ? "$" + v.toFixed(2) : ""; calculate(); },
+      focusTarget: () => targetEl.focus(),
+      recalc: calculate,
+    };
+
     // --- Init from saved prefs ---
     riskChips.forEach((c) => c.classList.toggle("active", parseFloat(c.dataset.risk) === riskPct));
     if (!riskChips.some((c) => parseFloat(c.dataset.risk) === riskPct)) riskChips[2].classList.add("active");
@@ -433,12 +473,14 @@
     window.fetchTradesIndex()
       .then((trades) => {
         if (!Array.isArray(trades) || trades.length === 0) return;
+        window.CalcCore.trades = trades;
         const last = trades[trades.length - 1];
         if (last && isFinite(last.equity_after)) {
           latestEquityAfter = last.equity_after;
           renderBalance();
           calculate();
         }
+        document.dispatchEvent(new CustomEvent("calc:trades")); // lets the Advisor card re-run with the journal loaded
         // Your actual win rate, so the "Est. win rate" assumption isn't a
         // number pulled out of thin air -- shown as a badge either way,
         // and used as the starting default (instead of the hardcoded 50%)

@@ -127,22 +127,25 @@
          <div class="rb-line"><span class="${pillFor(grading.sizeGrade.tone)}">${escapeHtml(grading.sizeGrade.label)}</span></div>`
       : `<div class="rb-line dim">You passed, so no size to grade.</div>`;
 
-    // "Real numbers" -- what your own size/entry/exit would've cost using
-    // IBKR's real tiered commission schedule (per-share rate with a
-    // per-order floor and ceiling), applied on BOTH sides of the
-    // comparison. The dataset's logged trade.commission field is noisy
-    // and doesn't track any consistent fee schedule -- e.g. two 50-share
-    // trades in the same price range are logged at $0.02 and $2.01 -- so
-    // trusting it verbatim for "actual" while computing "yours" from the
-    // real schedule made the two sides incomparable (and made the real
-    // trade look far cheaper than it would actually have cost). Instead,
-    // recompute the actual trade's commission the same way, from its own
-    // shares and entry/exit fill prices, so both numbers reflect the same
-    // real-world schedule and differ only by what was actually traded.
+    // "Real numbers". "Actual" uses what the journal / Trade page already show: the commission the
+    // broker really charged (trade.commission) and the logged net P&L (pnl_after_comm), so both pages
+    // agree. (This used to recompute "actual" from IBKR's tiered schedule because old logged
+    // commissions looked noisy; the sync now stores real fills, and recomputing made the same trade
+    // show a different net here than on the Trade page, e.g. -$0.39 vs +$0.11.)
+    // "Yours" has to be priced on the same basis or the comparison is unfair, so it uses this trade's
+    // own effective per-share rate (real commission / shares traded round trip). If the trade has no
+    // logged commission, both sides fall back to the IBKR tiered schedule like before.
     const tradeShares = Number(trade.shares) || 0;
-    const tradeCommission = ibkrTieredCommission(tradeShares, trade.entry_price) + ibkrTieredCommission(tradeShares, trade.exit_price);
+    const loggedCommission = Number(trade.commission);
+    const hasRealCommission = trade.commission != null && trade.commission !== "" && Number.isFinite(loggedCommission) && loggedCommission >= 0 && tradeShares > 0;
+    const realRatePerShare = hasRealCommission ? loggedCommission / (2 * tradeShares) : null;
+    const commissionFor = (shares, price) => realRatePerShare != null ? realRatePerShare * shares : ibkrTieredCommission(shares, price);
+    const tradeCommission = hasRealCommission ? loggedCommission : ibkrTieredCommission(tradeShares, trade.entry_price) + ibkrTieredCommission(tradeShares, trade.exit_price);
     const tradePnlBeforeComm = Number(trade.pnl_before_comm);
-    const tradeNet = Number.isFinite(tradePnlBeforeComm) ? tradePnlBeforeComm - tradeCommission : Number(trade.pnl_after_comm) || 0;
+    const loggedNet = Number(trade.pnl_after_comm);
+    const tradeNet = hasRealCommission && Number.isFinite(loggedNet)
+      ? loggedNet
+      : (Number.isFinite(tradePnlBeforeComm) ? tradePnlBeforeComm - tradeCommission : (loggedNet || 0));
     // Total dollar P&L across every tranche (not just the initial size),
     // already computed leg-by-leg against the running average cost in
     // computeGrading -- no need to re-derive it from a per-share average
@@ -152,8 +155,8 @@
     // tranche (in actual share units now, so this is exact even after
     // adding to the position) instead of applying one rate to a single
     // blended price.
-    const userEntryCommission = c.entered ? c.buys.reduce((s, b) => s + ibkrTieredCommission(b.shares, b.price), 0) : 0;
-    const userExitCommission = c.entered ? c.exits.reduce((s, e) => s + ibkrTieredCommission(e.shares, e.price), 0) : 0;
+    const userEntryCommission = c.entered ? c.buys.reduce((s, b) => s + commissionFor(b.shares, b.price), 0) : 0;
+    const userExitCommission = c.entered ? c.exits.reduce((s, e) => s + commissionFor(e.shares, e.price), 0) : 0;
     const userCommission = c.entered ? userEntryCommission + userExitCommission : null;
     const userNet = (userGross != null && userCommission != null) ? userGross - userCommission : null;
 

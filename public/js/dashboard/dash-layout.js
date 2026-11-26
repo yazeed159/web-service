@@ -12,10 +12,11 @@
 (function () {
   "use strict";
   const KEY = "tl:dash-layout:v1";
-  const UNITS = ["hero", "kpis", "pair", "equity", "recent", "today"];          // default top-to-bottom order
+  const UNITS = ["hero", "risk", "kpis", "pair", "equity", "recent", "today"];          // default top-to-bottom order
   // Every switchable row. `unit` is what actually moves; the two `pair` rows share one position.
   const ITEMS = [
     { id: "hero", unit: "hero", name: "Net P&L", note: "The big number at the top" },
+    { id: "risk", unit: "risk", name: "Next trade risk", note: "How much to risk next, and today's loss budget" },
     { id: "kpis", unit: "kpis", name: "Key numbers", note: "Win rate, profit factor, average win and loss" },
     { id: "form", unit: "pair", name: "Form guide", note: "Streak and recent trade results" },
     { id: "month", unit: "pair", name: "This month", note: "Mini calendar", beside: true },
@@ -31,7 +32,12 @@
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* ignore */ }
     const order = raw && Array.isArray(raw.order) ? raw.order.filter((u) => UNITS.includes(u)) : [];
-    UNITS.forEach((u) => { if (!order.includes(u)) order.push(u); });   // new sections land at their default spot
+    // new sections land at their default spot; "risk" goes right under the hero so it's seen without scrolling
+    UNITS.forEach((u) => {
+      if (order.includes(u)) return;
+      const hero = order.indexOf("hero");
+      if (u === "risk" && hero >= 0) order.splice(hero + 1, 0, u); else order.push(u);
+    });
     const ids = ITEMS.map((i) => i.id);
     const hidden = raw && Array.isArray(raw.hidden) ? raw.hidden.filter((h) => ids.includes(h)) : [];
     return { order, hidden };
@@ -51,7 +57,7 @@
       if (el) el.style.order = String(10 + i);
     });
     const hide = (el, on) => { if (el) el.toggleAttribute("data-dash-hidden", on); };
-    ["hero", "kpis", "equity", "recent", "today"].forEach((u) => hide(tab.querySelector('[data-dash-unit="' + u + '"]'), state.hidden.includes(u)));
+    ["hero", "risk", "kpis", "equity", "recent", "today"].forEach((u) => hide(tab.querySelector('[data-dash-unit="' + u + '"]'), state.hidden.includes(u)));
     const form = tab.querySelector('[data-dash-part="form"]'), month = tab.querySelector('[data-dash-part="month"]');
     const hf = state.hidden.includes("form"), hm = state.hidden.includes("month");
     hide(form, hf); hide(month, hm);

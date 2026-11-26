@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/calc-advisor.css">
 <style>
   .calc-r-row-btn{width:100%;background:none;border:none;border-top:1px solid var(--border);text-align:left;cursor:pointer;font:inherit;color:inherit;}
   .calc-r-row-btn:first-child{border-top:none;}
@@ -108,9 +109,8 @@
       <div class="calc-grid">
 
         <div class="calc-intro">
-          <span class="calc-intro-title">What this is for</span>
-          Before you enter a trade, this tells you <b>how many shares to buy</b> so that if you're wrong and hit your stop, you only lose a small, planned slice of your account — not a random amount that happens to be however many shares felt right.
-          That's also why your balance below moves with your P&amp;L: risking "1% of your account" only makes sense against your <i>real, current</i> balance, so it automatically scales down after losses and up after wins instead of staying frozen at whatever you started with.
+          <span class="calc-intro-title">Your risk advisor</span>
+          Pick how careful you want to be, enter a price, and choose a stop and target style. You get <b>how many shares to buy</b>, and a straight answer on whether the trade is worth taking. Risk shrinks on its own when your journal shows a drawdown or a losing streak.
         </div>
 
         <div class="calc-box">
@@ -125,11 +125,11 @@
               <span class="calc-hint" id="calc-balance-sub"></span>
             </div>
             <div class="chip-row" id="calc-balance-chips">
+              <button type="button" class="calc-chip" data-balance="500">$500</button>
+              <button type="button" class="calc-chip" data-balance="1000">$1,000</button>
+              <button type="button" class="calc-chip" data-balance="2500">$2,500</button>
               <button type="button" class="calc-chip" data-balance="5000">$5,000</button>
               <button type="button" class="calc-chip" data-balance="10000">$10,000</button>
-              <button type="button" class="calc-chip active" data-balance="25000">$25,000</button>
-              <button type="button" class="calc-chip" data-balance="50000">$50,000</button>
-              <button type="button" class="calc-chip" data-balance="100000">$100,000</button>
             </div>
             <div class="calc-input-wrap" id="calc-balance-edit-wrap" style="display:none;">
               <input type="text" class="filter-input" id="calc-starting-balance" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="$25,000" aria-label="Account size">
@@ -137,13 +137,11 @@
           </div>
 
           <div class="calc-row">
-            <div class="calc-row-head"><label>Risk per trade</label><span class="calc-hint">% of your account you're willing to lose</span></div>
-            <div class="chip-row" id="calc-risk-chips">
-              <button type="button" class="calc-chip" data-risk="0.25">0.25%</button>
-              <button type="button" class="calc-chip" data-risk="0.5">0.5%</button>
-              <button type="button" class="calc-chip active" data-risk="1">1%</button>
-              <button type="button" class="calc-chip" data-risk="1.5">1.5%</button>
-              <button type="button" class="calc-chip" data-risk="2">2%</button>
+            <div class="calc-row-head"><label><span class="calc-step-num">2</span>How careful today?</label><span class="calc-hint">sets your base risk</span></div>
+            <div class="adv-cards" id="adv-modes" role="group" aria-label="Risk mode">
+              <button type="button" class="adv-card" data-mode="protect" aria-pressed="false"><span class="t">Protect</span><span class="d">0.5% risk</span><span class="tag">best while capital is tight</span></button>
+              <button type="button" class="adv-card" data-mode="steady" aria-pressed="false"><span class="t">Steady</span><span class="d">0.75% risk</span></button>
+              <button type="button" class="adv-card" data-mode="push" aria-pressed="false"><span class="t">Push</span><span class="d">1% risk</span><span class="tag">the most I'll suggest</span></button>
             </div>
           </div>
 
@@ -153,7 +151,7 @@
           </div>
 
           <div class="calc-row">
-            <div class="calc-row-head"><label><span class="calc-step-num">2</span>Entry price</label></div>
+            <div class="calc-row-head"><label><span class="calc-step-num">3</span>Entry price</label></div>
             <div class="calc-input-wrap">
               <input type="text" class="filter-input" id="calc-entry" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="" aria-label="Entry price">
               <div class="calc-stepper" data-target="calc-entry"><button type="button" data-dir="1" aria-label="Increase entry price">▲</button><button type="button" data-dir="-1" aria-label="Decrease entry price">▼</button></div>
@@ -162,12 +160,20 @@
 
           <div class="calc-row">
             <div class="calc-row-head">
-              <label>Stop</label>
+              <label><span class="calc-step-num">4</span>Stop</label>
               <div class="calc-toggle" id="calc-stop-mode">
                 <button type="button" class="active" data-mode="pct">% distance</button>
                 <button type="button" data-mode="price">exact price</button>
               </div>
             </div>
+            <div class="adv-cards" id="adv-stops" role="group" aria-label="Stop style">
+              <button type="button" class="adv-card" data-stop="tight" aria-pressed="false"><span class="t">Tight</span><span class="d">1%</span></button>
+              <button type="button" class="adv-card" data-stop="normal" aria-pressed="false"><span class="t">Normal</span><span class="d">2%</span></button>
+              <button type="button" class="adv-card" data-stop="wide" aria-pressed="false"><span class="t">Wide</span><span class="d">4%</span></button>
+              <button type="button" class="adv-card" data-stop="exact" aria-pressed="false"><span class="t">Exact price</span><span class="d">I know it</span></button>
+            </div>
+            <div class="adv-help">Put the stop where the idea is <i>wrong</i>, not where the size fits. If it's too wide for your risk, buy fewer shares or skip. Shorting? Use exact price.</div>
+            <label class="adv-atr"><span>Know the ATR? <i>(optional, in $)</i></span><input type="text" class="filter-input" id="adv-atr" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.45" aria-label="Average true range in dollars"></label>
             <div class="chip-row" id="calc-stop-pct-chips">
               <button type="button" class="calc-chip" data-stoppct="0.5">0.5%</button>
               <button type="button" class="calc-chip active" data-stoppct="1">1%</button>
@@ -183,12 +189,32 @@
           </div>
 
           <div class="calc-row">
-            <div class="calc-row-head"><label><span class="calc-step-num">3</span>Target price</label></div>
+            <div class="calc-row-head"><label><span class="calc-step-num">5</span>Target</label><span class="calc-hint">R = multiples of your risk, after fees</span></div>
+            <div class="adv-cards cols4" id="adv-targets" role="group" aria-label="Target style">
+              <button type="button" class="adv-card" data-target="1.5" aria-pressed="false"><span class="t">1.5R</span></button>
+              <button type="button" class="adv-card" data-target="2" aria-pressed="false"><span class="t">2R</span><span class="tag">minimum I like</span></button>
+              <button type="button" class="adv-card" data-target="3" aria-pressed="false"><span class="t">3R</span></button>
+              <button type="button" class="adv-card" data-target="own" aria-pressed="false"><span class="t">My own</span></button>
+            </div>
             <div class="calc-input-wrap">
               <input type="text" class="filter-input" id="calc-target" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="" aria-label="Target price">
               <div class="calc-stepper" data-target="calc-target"><button type="button" data-dir="1" aria-label="Increase target price">▲</button><button type="button" data-dir="-1" aria-label="Decrease target price">▼</button></div>
             </div>
-            <div class="calc-hint" id="calc-target-hint">optional — tap an R level on the right to fill this in</div>
+            <div class="calc-hint" id="calc-target-hint">or type your own target price</div>
+          </div>
+
+          <details class="calc-manual">
+            <summary>Manual controls</summary>
+            <div class="calc-manual-body">
+          <div class="calc-row">
+            <div class="calc-row-head"><label>Set my own risk</label><span class="calc-hint">turns the advised risk off</span></div>
+            <div class="chip-row" id="calc-risk-chips">
+              <button type="button" class="calc-chip" data-risk="0.25">0.25%</button>
+              <button type="button" class="calc-chip" data-risk="0.5">0.5%</button>
+              <button type="button" class="calc-chip active" data-risk="1">1%</button>
+              <button type="button" class="calc-chip" data-risk="1.5">1.5%</button>
+              <button type="button" class="calc-chip" data-risk="2">2%</button>
+            </div>
           </div>
 
           <div class="calc-row">
@@ -203,9 +229,17 @@
             <div class="calc-winrate-badge hidden" id="calc-winrate-actual"></div>
           </div>
 
+            </div>
+          </details>
+
         </div>
 
         <div class="calc-results">
+          <div class="adv-panel" id="calc-advisor" aria-live="polite"></div>
+
+          <details class="calc-more">
+          <summary>All the numbers <span>fees, losing streaks, R levels</span></summary>
+          <div class="calc-more-body">
           <div class="calc-summary" id="calc-summary">Enter a price and a stop on the left to see how many shares to buy.</div>
 
           <div class="calc-stat-grid">
@@ -248,6 +282,8 @@
               <div class="calc-stat"><div class="lbl">Expected value</div><div class="val" id="calc-ev">—</div><div class="sub" id="calc-ev-sub">—</div></div>
             </div>
           </div>
+          </div>
+          </details>
         </div>
       </div>
     </div>
@@ -268,5 +304,7 @@
 <script src="js/core/glossary.js" defer></script>
 <script src="js/core/mobile-extras.js" defer></script>
 <script src="js/tools/calculator.js" defer></script>
+<script src="js/tools/calc-advisor-math.js" defer></script>
+<script src="js/tools/calc-advisor.js" defer></script>
 </body>
 </html>
