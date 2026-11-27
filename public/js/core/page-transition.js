@@ -98,7 +98,12 @@
     // today-strip.js (dashboard "Today" card) sits between shared and dashboard so
     // App.tabs.dashboard.renderToday exists before the first data render.
     index: { shared: ["js/trade/grade.js", "js/trade/trade-notes.js", "js/daily/daily-notes.js", "js/daily/loss-limit.js"], owned: ["js/dashboard/app-shared.js", "js/dashboard/today-strip.js", "js/dashboard/app-dashboard.js", "js/dashboard/app-dayview.js"] },
-    journal: { shared: ["js/trade/grade.js"], owned: ["js/trade/share-export.js"] },
+    // The Journal page calls window.TagCatalog, TradeGrade, TradeNotes and UIModal while it renders its rows.
+    // They are <script> tags in journal.html, so a full load (refresh) has them -- but arriving here from
+    // another page by an in-place swap does NOT run those tags, so every one the Journal needs must be
+    // listed. (Missing tag-catalog.js was the "Couldn't load your trades ... reading 'pillHtml'" error that
+    // a refresh fixed.)
+    journal: { shared: ["js/trade/tag-catalog.js", "js/trade/grade.js", "js/trade/trade-notes.js", "js/core/ui-modal.js"], owned: ["js/trade/share-export.js"] },
     patterns: { shared: [], owned: [] },
     calculator: { shared: [], owned: ["js/tools/calculator.js"] },
     settings: { shared: ["js/core/ui-modal.js"], owned: [] }
