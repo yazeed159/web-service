@@ -1,0 +1,48 @@
+/* dayview.css -- Day View calendar polish. Additive: loaded after refresh.css, built on theme
+   tokens so every skin restyles it. Delete the <link> in index.html to get the old look back.
+
+   What it fixes:
+   - Days with no trades were bare numbers floating on the background (and the empty weeks below
+     them looked unfinished). Every weekday is now a quiet tile, so "no trades" reads as a day
+     with nothing in it instead of missing UI.
+   - Win/loss tiles had no edge at all (border forced transparent), so a month of red blurred
+     into one slab. They get a soft coloured edge.
+   - Empty rows were 72px with different padding than trade rows; they're now a consistent
+     compact height, with the same corner radius and spacing as the rest. */
+
+html body #tab-dayview .cal-grid { gap: 10px; }
+
+/* quiet tiles for days with nothing in them */
+html body #tab-dayview .cal-grid .cal-cell:not(.win):not(.loss),
+html body #tab-dayview .cal-grid .cal-week-box:not(.win):not(.loss) {
+  background: color-mix(in srgb, var(--panel-2) 45%, transparent) !important;
+  border: 1px solid var(--border-soft) !important;
+}
+html body #tab-dayview .cal-grid .cal-cell.other-month:not(.win):not(.loss) {
+  background: transparent !important; border-style: dashed !important; opacity: .55;
+}
+html body #tab-dayview .cal-grid .cal-cell:not(.win):not(.loss) .date-num {
+  font-size: 13px; font-weight: 500; color: var(--text-faint);
+}
+
+/* a soft edge on tinted days so neighbours don't merge into one block */
+html body #tab-dayview .cal-grid .cal-cell.loss { border: 1px solid color-mix(in srgb, var(--red) 30%, transparent) !important; }
+html body #tab-dayview .cal-grid .cal-cell.win  { border: 1px solid color-mix(in srgb, var(--green) 30%, transparent) !important; }
+html body #tab-dayview .cal-grid .cal-week-box.loss { border: 1px solid color-mix(in srgb, var(--red) 22%, transparent) !important; }
+html body #tab-dayview .cal-grid .cal-week-box.win  { border: 1px solid color-mix(in srgb, var(--green) 22%, transparent) !important; }
+html body #tab-dayview .cal-grid .cal-cell.has-trades:hover { border-color: var(--text-dim) !important; }
+html body #tab-dayview .cal-grid .cal-cell.selected { border-color: var(--primary) !important; }
+
+/* sizes (desktop/tablet only; phones keep their own compact cells from common.css) */
+@media (min-width: 761px) {
+  html body #tab-dayview .cal-grid .cal-cell:not(:has(.cell-pnl)),
+  html body #tab-dayview .cal-grid .cal-week-box:not(:has(.week-pnl)) { min-height: 84px; }
+  html body #tab-dayview .cal-grid .cal-cell:has(.cell-pnl),
+  html body #tab-dayview .cal-grid .cal-week-box:has(.week-pnl) { min-height: 128px; }
+  html body #tab-dayview .cal-grid .cal-cell .cell-pnl { font-size: 19px; }
+}
+
+html body #tab-dayview .cal-week-box .week-empty { font-size: 12px; color: var(--text-faint); }
+@media (max-width: 760px) {
+  html body #tab-dayview .cal-week-box .week-empty { font-size: 10px; white-space: nowrap; }
+}

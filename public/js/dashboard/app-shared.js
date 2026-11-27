@@ -260,7 +260,7 @@
       const weekStyle = week.weekHas ? ` style="--pnl-i:${weekIntensity(week.weekNet)}"` : "";
       html += week.rowHtml + `<div class="${weekBoxCls}"${weekStyle}>
         <span class="week-label">Week ${weekIndex}</span>
-        ${week.weekHas ? `<span class="week-pnl">${fmtMoney(week.weekNet)}</span><span class="week-count">${week.weekTrades} trade${week.weekTrades === 1 ? "" : "s"}</span>${opts.compact ? "" : `<span class="week-subline">Gross <span class="${week.weekGross >= 0 ? "up" : "down"}">${fmtMoney(week.weekGross)}</span></span><span class="week-subline">Comm $${week.weekComm.toFixed(2)}</span>`}` : `<span class="week-empty">—</span>`}
+        ${week.weekHas ? `<span class="week-pnl">${fmtMoney(week.weekNet)}</span><span class="week-count">${week.weekTrades} trade${week.weekTrades === 1 ? "" : "s"}</span>${opts.compact ? "" : `<span class="week-subline">Gross <span class="${week.weekGross >= 0 ? "up" : "down"}">${fmtMoney(week.weekGross)}</span></span><span class="week-subline">Comm $${week.weekComm.toFixed(2)}</span>`}` : `<span class="week-empty">No trades</span>`}
       </div>`;
     });
     return html;

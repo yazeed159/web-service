@@ -139,6 +139,43 @@
     render(currentAdvice(), Core.getLast());
   }
 
+  // ---- phone: sticky answer bar ----
+  // On a phone the Advisor card sits below the whole form, so the answer is off-screen while you
+  // type. This bar floats above the tab bar with the short answer and scrolls to the card when tapped.
+  // It hides itself whenever the card is already on screen.
+  var sticky = document.createElement("button");
+  sticky.type = "button"; sticky.id = "adv-sticky"; sticky.hidden = true;
+  sticky.setAttribute("aria-label", "Show the full advice");
+  // Built once; afterwards only its text and classes change. Replacing the child nodes while a
+  // finger or mouse is on the bar can swallow the tap.
+  sticky.innerHTML = '<span class="adv-pill"></span><span class="txt"></span><span class="go" aria-hidden="true">\u2193</span>';
+  var stickyPill = sticky.children[0], stickyTxt = sticky.children[1];
+  document.body.appendChild(sticky);
+  var cardVisible = false;
+  var lastGo = 0;
+  function goToCard(e) {
+    if (e.type === "click" && Date.now() - lastGo < 400) return;   // pointerup already handled this tap
+    if (e.type === "pointerup") lastGo = Date.now();
+    root.scrollIntoView({ block: "start" });
+  }
+  sticky.addEventListener("pointerup", goToCard);
+  sticky.addEventListener("click", goToCard);                       // keyboard: Enter / Space
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { cardVisible = es[0].isIntersecting; syncSticky(); }).observe(root);
+  }
+  var stickyData = null;
+  function syncSticky() { sticky.hidden = !stickyData || cardVisible; }
+  function setSticky(verdict, label, text) {
+    stickyData = verdict ? { verdict: verdict } : null;
+    if (verdict) {
+      sticky.dataset.state = verdict;
+      stickyPill.className = "adv-pill " + verdict;
+      stickyPill.textContent = label;
+      stickyTxt.innerHTML = text;
+    }
+    syncSticky();
+  }
+
   // ---- the card ----
   function statTile(label, value, sub, cls) {
     return '<div class="adv-tile' + (cls ? " " + cls : "") + '"><div class="l">' + esc(label) + '</div><div class="v">' + value + '</div>' + (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>";
@@ -171,7 +208,7 @@
       html = '<div class="adv-head"><span class="adv-pill idle">Advisor</span><span class="adv-title">Pick how careful you want to be, then type your entry price.</span></div>' +
         '<p class="adv-lead">I\'ll tell you how many shares to buy, where the stop and target go, and whether the trade is worth taking, using your own journal to keep risk small when things are going badly.</p>' +
         accountStrip(adv) + manualNotice() + reasonsList(adv);
-      root.innerHTML = html; root.dataset.state = "idle"; return;
+      root.innerHTML = html; root.dataset.state = "idle"; setSticky(null); return;
     }
 
     var mode = S.manualRisk ? "protect" : S.mode;
@@ -219,6 +256,7 @@
     html += '<div class="adv-sub">Where your account stands</div>' + accountStrip(adv) + manualNotice() + reasonsList(adv);
     root.innerHTML = html;
     root.dataset.state = judge.verdict;
+    setSticky(judge.verdict, label, sh > 0 ? "Buy <b>" + sh.toLocaleString() + "</b> sh · risk " + usd(risk) : "No trade here");
   }
 
   document.addEventListener("calc:result", onResult);

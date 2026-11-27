@@ -104,3 +104,22 @@
   .adv-title b{font-size:18px;}
 }
 @media (prefers-reduced-motion:reduce){.adv-card,.adv-panel{transition:none;}.adv-card:active{transform:none;}}
+
+/* ---- phone: sticky answer bar (shown by calc-advisor.js only while the card is off-screen) ---- */
+#adv-sticky{display:none;}
+@media (max-width:760px){
+  #adv-sticky:not([hidden]){
+    display:flex;align-items:center;gap:10px;position:fixed;z-index:290;
+    left:calc(12px + var(--safe-left));right:calc(64px + var(--safe-right)); /* clear of the chat bubble */
+    bottom:calc(80px + var(--safe-bottom));
+    padding:9px 12px;border:1px solid var(--border);border-left:4px solid var(--text-faint);border-radius:12px;
+    background:color-mix(in srgb,var(--panel) 96%,transparent);color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  #adv-sticky[data-state="take"]{border-left-color:var(--green);}
+  #adv-sticky[data-state="smaller"]{border-left-color:var(--amber);}
+  #adv-sticky[data-state="skip"]{border-left-color:var(--red);}
+  #adv-sticky .txt{flex:1;min-width:0;font-family:var(--mono);}
+  #adv-sticky .go{color:var(--text-faint);}
+  #adv-sticky:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+}
