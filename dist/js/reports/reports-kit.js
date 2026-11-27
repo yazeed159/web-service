@@ -1,0 +1,1 @@
+(function(){"use strict";const l=App.reports=App.reports||{},n={side:"all",result:"all",pnlMin:null,pnlMax:null,priceMin:null,priceMax:null,sharesMin:null,sharesMax:null,timeFrom:"",timeTo:""};let e=0;Object.assign(l,{ADV_DEFAULTS:n,DOW:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]})})();

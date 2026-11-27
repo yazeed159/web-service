@@ -2,10 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "web-service",
   "compatibility_date": "2026-09-18",
+  // Serves the MINIFIED copy of ./public. scripts/push.bat rebuilds ./dist (npm run build:min) before every push.
+  // To serve the readable source instead, change "./dist" back to "./public".
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "./public"
+    "directory": "./dist"
   }
 }

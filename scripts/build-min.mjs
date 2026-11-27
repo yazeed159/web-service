@@ -12,7 +12,7 @@
 //   * it never writes to js/, css/ or any page in the project folder -- only to ./dist
 //   * it does not bundle or rename files, so every <script src> / <link href> still points at the same path
 //
-// Normal deploys (git push -> Cloudflare serving "." as-is, wrangler.jsonc) are untouched by this file.
+// scripts/push.bat runs this before every push, and wrangler.jsonc serves ./dist, so the live site is always the minified build.
 
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";   // eslint-disable-line -- installed as a devDependency
